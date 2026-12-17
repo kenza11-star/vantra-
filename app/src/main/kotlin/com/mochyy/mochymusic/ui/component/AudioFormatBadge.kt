@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.AudioQuality
 import com.mochyy.mochymusic.constants.EnableSpatialAudioKey
 import com.mochyy.mochymusic.db.entities.FormatEntity

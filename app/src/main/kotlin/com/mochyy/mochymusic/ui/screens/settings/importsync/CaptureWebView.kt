@@ -53,7 +53,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.importer.account.DESKTOP_USER_AGENT
 import com.mochyy.mochymusic.importer.account.WEB_PLAYER_QUERY_HEADER
 import kotlinx.coroutines.delay

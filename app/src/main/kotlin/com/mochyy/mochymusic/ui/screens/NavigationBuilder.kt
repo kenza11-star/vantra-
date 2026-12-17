@@ -77,7 +77,7 @@ import androidx.navigation.compose.dialog
 import com.mochyy.mochymusic.ui.utils.motionEnter
 import com.mochyy.mochymusic.ui.utils.motionExit
 import androidx.navigation.navArgument
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.constants.DarkModeKey
 import com.mochyy.mochymusic.ui.theme.ForceDarkTheme

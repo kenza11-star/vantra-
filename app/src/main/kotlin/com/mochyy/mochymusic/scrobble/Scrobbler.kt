@@ -13,7 +13,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.LastFMUseNowPlaying
 import com.mochyy.mochymusic.constants.LastFMUseSendLikes
 import com.mochyy.mochymusic.utils.OfflineMode

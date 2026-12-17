@@ -56,7 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.eq.audio.AudioTap
 import com.mochyy.mochymusic.eq.audio.ResponseCurve
 import com.mochyy.mochymusic.eq.audio.SpectrumAnalyzer

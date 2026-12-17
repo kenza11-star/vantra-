@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlin.math.roundToInt
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.ThumbnailCornerRadiusKey
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.CoroutineScope

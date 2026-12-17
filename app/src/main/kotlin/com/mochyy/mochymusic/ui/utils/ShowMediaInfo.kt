@@ -50,7 +50,7 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.MediaInfo
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState

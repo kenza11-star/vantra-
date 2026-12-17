@@ -15,7 +15,7 @@ import android.provider.MediaStore
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.media3.datasource.DataSource
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.ui.player.share.song.ShareLayers
 import com.mochyy.mochymusic.ui.player.share.song.SongShareKind
 import com.mochyy.mochymusic.ui.player.share.song.SongShareSession

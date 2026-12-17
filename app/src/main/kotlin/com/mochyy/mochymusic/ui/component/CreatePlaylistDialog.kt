@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.music.innertube.YouTube
 import com.mochyy.mochymusic.LocalDatabase
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.InnerTubeCookieKey
 import com.mochyy.mochymusic.constants.YtSyncNewPlaylistsKey
 import com.mochyy.mochymusic.db.entities.PlaylistEntity

@@ -13,7 +13,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import java.util.Locale
 
 @OptIn(UnstableApi::class)

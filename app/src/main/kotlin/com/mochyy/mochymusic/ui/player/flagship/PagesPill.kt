@@ -48,7 +48,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.ui.player.BehindDimPeak
 import com.mochyy.mochymusic.ui.player.CardMorphState
 import com.mochyy.mochymusic.ui.player.PlayerCardLook

@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.core.Preferences
 import androidx.media3.common.MediaItem
 import com.mochyy.mochymusic.LocalDatabase
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.SwipeLeftActionKey
 import com.mochyy.mochymusic.constants.SwipeRightActionKey
 import com.mochyy.mochymusic.extensions.metadata

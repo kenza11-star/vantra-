@@ -4,7 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.PlayerMenuSlotsKey
 import com.mochyy.mochymusic.constants.PlayerSideButtonKey
 import com.mochyy.mochymusic.utils.rememberPreference

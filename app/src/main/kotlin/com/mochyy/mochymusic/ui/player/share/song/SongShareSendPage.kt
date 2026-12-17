@@ -58,7 +58,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.datasource.DataSource
 import androidx.media3.transformer.ExportException
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetPillButton

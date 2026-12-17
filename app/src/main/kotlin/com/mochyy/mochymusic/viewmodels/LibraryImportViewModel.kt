@@ -6,7 +6,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.importer.DeviceMusicScanner
 import com.mochyy.mochymusic.importer.DeviceSong

@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalDatabase
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.di.PlaylistResyncEntryPoint
 import com.mochyy.mochymusic.importer.ImportSource
 import com.mochyy.mochymusic.importer.PlaylistResync

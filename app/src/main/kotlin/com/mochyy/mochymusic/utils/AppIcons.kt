@@ -12,7 +12,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.edit
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 enum class AppIconFamily(@StringRes val title: Int) {
     Mark(R.string.app_icon_family_mark),

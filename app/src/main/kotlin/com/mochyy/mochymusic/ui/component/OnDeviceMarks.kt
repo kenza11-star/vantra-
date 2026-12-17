@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.offline.Download
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalDownloadUtil
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.playback.StreamFacts
 import com.mochyy.mochymusic.ui.player.StreamFormatBadge
 import kotlinx.coroutines.flow.map

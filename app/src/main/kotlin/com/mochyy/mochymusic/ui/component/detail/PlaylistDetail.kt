@@ -112,7 +112,7 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalDetailAccentColor
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.PlaylistStyle
 import com.mochyy.mochymusic.constants.PlaylistStyleKey
 import com.mochyy.mochymusic.db.entities.ArtistEntity

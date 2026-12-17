@@ -4,7 +4,7 @@ package com.mochyy.mochymusic.importer
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.YtExcludeImportsKey
 import com.mochyy.mochymusic.constants.YtPullHistoryKey
 import com.mochyy.mochymusic.constants.YtSyncHoldKey

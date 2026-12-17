@@ -76,7 +76,7 @@ import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalDownloadUtil
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.LastPlayedLikedSongsTimeKey
 import com.mochyy.mochymusic.constants.LikedSongSortDescendingKey
 import com.mochyy.mochymusic.constants.LikedSongSortType

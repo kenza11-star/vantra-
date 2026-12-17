@@ -2,7 +2,7 @@ package com.mochyy.mochymusic.core.updater.downloadmanager
 
 import android.content.Context
 import android.os.Environment
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import kotlinx.coroutines.*
 import java.io.File
 import java.io.FileOutputStream

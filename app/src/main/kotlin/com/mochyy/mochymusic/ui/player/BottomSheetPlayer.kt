@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.joinAll
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyleKey
 import com.mochyy.mochymusic.constants.PlayerCoverStyle

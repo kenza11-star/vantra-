@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 // how small play and pause get before they swap and spring back
 private const val SquashLow = 0.5f

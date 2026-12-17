@@ -3,7 +3,7 @@
 package com.mochyy.mochymusic.modules.web
 
 import android.content.res.Resources
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.CatalogTrack
 import com.mochyy.mochymusic.module.DiagnosticStep

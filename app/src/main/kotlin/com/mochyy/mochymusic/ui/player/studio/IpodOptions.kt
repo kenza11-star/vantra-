@@ -17,7 +17,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.IpodShadowKey
 import com.mochyy.mochymusic.constants.IpodTallScreenKey
 import com.mochyy.mochymusic.constants.IpodTheme

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.music.innertube.models.ArtistItem
 import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalPlayerConnection
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue

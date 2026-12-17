@@ -21,7 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.importer.account.AccountService
 import com.mochyy.mochymusic.modules.SourceModules
 import com.mochyy.mochymusic.playback.PlayingFrom

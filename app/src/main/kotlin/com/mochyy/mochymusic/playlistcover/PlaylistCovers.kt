@@ -2,7 +2,7 @@
 
 package com.mochyy.mochymusic.playlistcover
 
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import androidx.core.content.res.ResourcesCompat
 import android.content.Context
 import android.graphics.Bitmap

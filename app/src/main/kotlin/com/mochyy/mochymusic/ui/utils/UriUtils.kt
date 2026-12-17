@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.ui.utils
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.platform.UriHandler
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 fun UriHandler.safeOpenUri(context: Context, uri: String) {
     if (uri.isBlank()) return

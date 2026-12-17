@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.toColorInt
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 object DownloadNotificationManager {
     private lateinit var notificationManager: NotificationManager

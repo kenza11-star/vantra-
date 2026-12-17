@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.ui.screens
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 @Immutable
 sealed class Screens(

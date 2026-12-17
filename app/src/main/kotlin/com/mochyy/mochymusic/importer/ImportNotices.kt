@@ -10,7 +10,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 
 /** how a finished import or re-sync tells the user, wherever they are in the app by then */
 internal object ImportNotices {

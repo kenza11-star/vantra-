@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.discord
 import androidx.annotation.DrawableRes
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.DiscordActivityNameKey
 import com.mochyy.mochymusic.constants.DiscordActivityTypeKey
 import com.mochyy.mochymusic.constants.DiscordButton1TargetKey

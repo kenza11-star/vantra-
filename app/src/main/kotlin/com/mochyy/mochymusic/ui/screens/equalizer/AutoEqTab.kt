@@ -65,7 +65,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.eq.AutoEqCorrection
 import com.mochyy.mochymusic.eq.EqSettings
 import com.mochyy.mochymusic.eq.audio.ResponseCurve

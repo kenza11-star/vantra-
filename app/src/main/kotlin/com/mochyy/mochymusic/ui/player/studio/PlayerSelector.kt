@@ -58,7 +58,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.ui.player.styles.AlternatePlayerStyle
 import com.mochyy.mochymusic.ui.player.styles.StyleActions

@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.util.lerp
 import coil3.compose.rememberAsyncImagePainter
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.ui.screens.search.rememberScrollCollapseProgress
 import kotlin.math.PI
 import kotlin.math.sin

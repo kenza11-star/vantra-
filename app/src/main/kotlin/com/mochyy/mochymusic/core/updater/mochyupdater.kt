@@ -54,7 +54,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.mochyy.mochymusic.BuildConfig
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import coil3.compose.AsyncImage
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale

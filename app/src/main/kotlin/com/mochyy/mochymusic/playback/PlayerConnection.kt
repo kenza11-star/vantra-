@@ -4,7 +4,7 @@ package com.mochyy.mochymusic.playback
 
 import android.content.Context
 import com.mochyy.mochymusic.ui.component.TopToaster
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import androidx.compose.runtime.Stable
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException

@@ -90,7 +90,7 @@ import com.mochyy.mochymusic.LocalDatabase
 import com.mochyy.mochymusic.LocalDownloadUtil
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.LocalCropAlbumArt
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.GridItemSize
 import com.mochyy.mochymusic.constants.GridThumbnailHeight
 import com.mochyy.mochymusic.constants.ListItemHeight

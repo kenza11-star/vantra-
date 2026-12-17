@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mochyy.mochymusic.LocalArtworkColor
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.BedsideKeepAwakeKey
 import com.mochyy.mochymusic.constants.BedsideLockScreenKey
 import com.mochyy.mochymusic.constants.BedsideNightTint

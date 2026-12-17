@@ -62,7 +62,7 @@ import androidx.media3.common.Player
 import com.mochyy.mochymusic.LocalArtworkColor
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.extensions.toggleRepeatMode
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.PlayerStyle
 import com.mochyy.mochymusic.constants.playerStyleRotatedKey
 import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState

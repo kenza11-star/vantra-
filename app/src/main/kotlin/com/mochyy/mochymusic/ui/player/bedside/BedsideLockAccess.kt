@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.BedsideLockPromptDismissedKey
 import com.mochyy.mochymusic.constants.BedsideLockScreenKey
 import com.mochyy.mochymusic.ui.theme.InterFontFamily

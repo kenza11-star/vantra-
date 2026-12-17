@@ -4,7 +4,7 @@ package com.mochyy.mochymusic.ui.player.customize
 
 import androidx.annotation.DrawableRes
 import androidx.datastore.preferences.core.Preferences
-import com.mochyy.mochymusic.R
+import com.vantra.music.R
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
 import com.mochyy.mochymusic.constants.DiscNameKey
 import com.mochyy.mochymusic.constants.DiscRealisticModeKey
