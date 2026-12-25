@@ -7,6 +7,7 @@
 
 package com.vantra.music.ui.screens.settings
 
+import com.vantra.music.ui.component.warmGlass
 import com.vantra.music.ui.component.BlurEffectCache
 import com.vantra.music.ui.component.rememberDeviceTilt
 import androidx.activity.compose.BackHandler
@@ -918,7 +919,7 @@ private fun ListeningTimeCard(totalMs: Long, onViewStats: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(PageCard)
+            .warmGlass(RoundedCornerShape(22.dp))
             .clickable(onClick = onViewStats)
             .padding(CardPadding),
     ) {
@@ -985,7 +986,7 @@ private fun VersionCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
-                .background(PageCard)
+                .warmGlass(RoundedCornerShape(22.dp))
                 .clickable(onClick = onCardClick)
                 .padding(CardPadding),
         ) {
@@ -1091,7 +1092,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(PageCard)
+            .warmGlass(RoundedCornerShape(22.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -1127,7 +1128,7 @@ private fun OpenSettingsRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .height(64.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(PageCard)
+            .warmGlass(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {

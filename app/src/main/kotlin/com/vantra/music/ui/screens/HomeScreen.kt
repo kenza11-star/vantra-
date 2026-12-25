@@ -2,6 +2,7 @@
 
 package com.vantra.music.ui.screens
 
+import com.vantra.music.ui.component.LikedFolder
 import com.vantra.music.ui.utils.stableSystemBars
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -924,7 +925,7 @@ fun HomeScreen(
         }
     }
     val openLocalPlaylist: (String) -> Unit = { id ->
-        if (id == "liked") navController.navigate("auto_playlist/liked") else navController.navigate("local_playlist/$id")
+        if (id == "liked") { scope.launch { kotlinx.coroutines.delay(260); navController.navigate("auto_playlist/liked") }; Unit } else navController.navigate("local_playlist/$id")
     }
 
     // every square card on Home that comes from the library
@@ -980,7 +981,7 @@ fun HomeScreen(
             cover = when {
                 playlist == null -> null
                 playlist.id == "liked" -> { size ->
-                    LikedSongsThumbnail(size = size, shape = RoundedCornerShape(HomeCardCornerRadius))
+                    LikedFolder(size = size)
                 }
                 else -> { size ->
                     PlaylistThumbnail(

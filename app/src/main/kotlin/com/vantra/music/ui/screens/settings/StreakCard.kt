@@ -9,6 +9,7 @@
 
 package com.vantra.music.ui.screens.settings
 
+import com.vantra.music.ui.component.warmGlass
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -112,7 +113,7 @@ internal fun StreakCard(info: StreakInfo, onRecover: () -> Unit = {}) {
             .fillMaxWidth()
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             .clip(RoundedCornerShape(22.dp))
-            .background(StreakCardBg)
+            .warmGlass(RoundedCornerShape(22.dp))
             .padding(PaddingValues(horizontal = 20.dp, vertical = 20.dp)),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
