@@ -1414,6 +1414,10 @@ fun HomeScreen(
                                 modifier = Modifier.launchRise(order = 1),
                             )
                         }
+                        item(key = "quick_grid", contentType = "quick_grid") {
+                            val quick = hopInLocalItems.filterIsInstance<Song>().distinctBy { it.id }.take(6)
+                            if (quick.isNotEmpty()) HomeQuickGrid(quick, mediaMetadataState.value?.id, playSong)
+                        }
                     }
                     HomeStyle.LISTEN_NOW -> {
                         item(key = "hero_listen_now", contentType = "hero_compact") {
