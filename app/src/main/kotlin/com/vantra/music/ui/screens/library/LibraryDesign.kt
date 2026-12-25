@@ -10,6 +10,7 @@
 
 package com.vantra.music.ui.screens.library
 
+import com.vantra.music.ui.component.pressBounce
 import com.vantra.music.ui.component.containerTransformSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.Animatable
@@ -320,12 +321,14 @@ fun LibraryCategoryCard(
     /** Artists: their covers are circles. */
     roundCovers: Boolean = false,
 ) {
+    val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
         modifier = modifier
             .height(78.dp)
+            .pressBounce(source, 0.96f)
             .clip(RoundedCornerShape(16.dp))
             .background(SearchColors.Tile)
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
     ) {
         // The covers sit flush in the corner and are allowed to run past the card's edge — the
         // clip above crops them, which is what gives the "tucked in" look rather than a floating
@@ -368,6 +371,7 @@ fun LibraryWideCard(
     /** a cover of the list's own in front of the stack (Liked songs); it fills the modifier given */
     art: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -377,9 +381,10 @@ fun LibraryWideCard(
                 cornerRadius = 18.dp,
                 coverUrl = covers.firstOrNull { it != null },
             )
+            .pressBounce(source, 0.96f)
             .clip(RoundedCornerShape(18.dp))
             .background(SearchColors.Tile)
-            .clickable(onClick = onClick),
+            .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
     ) {
         LibraryCoverStack(
             covers = covers,

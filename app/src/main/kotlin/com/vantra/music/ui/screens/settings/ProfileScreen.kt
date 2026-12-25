@@ -548,7 +548,7 @@ fun ProfileScreen(navController: NavController) {
                             modifier = Modifier
                                 .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 80.dp)
                                 .graphicsLayer {
-                                    alpha = ((1f - expand * 3f) * (1f - collapseProgress * 1.6f)).coerceIn(0f, 1f) * contentIn.value
+                                    alpha = ((1f - expand * 3f) * (1f - collapseProgress * 7f)).coerceIn(0f, 1f) * contentIn.value
                                     translationY = (1f - contentIn.value) * 24.dp.toPx()
                                 },
                         )
