@@ -10,6 +10,7 @@
 
 package com.vantra.music.ui.screens.library
 
+import com.vantra.music.ui.component.glassEdge
 import com.vantra.music.ui.component.pressBounce
 import com.vantra.music.ui.component.containerTransformSource
 import androidx.compose.foundation.shape.CircleShape
@@ -328,6 +329,7 @@ fun LibraryCategoryCard(
             .pressBounce(source, 0.96f)
             .clip(RoundedCornerShape(16.dp))
             .background(SearchColors.Tile)
+            .glassEdge(RoundedCornerShape(16.dp))
             .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
     ) {
         // The covers sit flush in the corner and are allowed to run past the card's edge — the
@@ -384,6 +386,7 @@ fun LibraryWideCard(
             .pressBounce(source, 0.96f)
             .clip(RoundedCornerShape(18.dp))
             .background(SearchColors.Tile)
+            .glassEdge(RoundedCornerShape(18.dp))
             .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
     ) {
         LibraryCoverStack(

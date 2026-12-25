@@ -357,6 +357,19 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    /** Hardware keyboard: Space plays or pauses, Ctrl + arrows skip. Focused text fields get the key first. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val connection = playerConnection
+        if (connection != null && event.repeatCount == 0) {
+            when {
+                keyCode == android.view.KeyEvent.KEYCODE_SPACE -> { connection.togglePlayPause(); return true }
+                event.isCtrlPressed && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { connection.seekToNext(); return true }
+                event.isCtrlPressed && keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { connection.seekToPrevious(); return true }
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         systemScaleObserver?.let { contentResolver.unregisterContentObserver(it) }

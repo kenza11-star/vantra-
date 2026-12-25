@@ -2,6 +2,8 @@
 
 package com.vantra.music.ui.screens.search
 
+import com.vantra.music.ui.component.glassEdge
+import com.vantra.music.ui.component.pressBounce
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -593,6 +595,7 @@ fun MoodTile(
     modifier: Modifier = Modifier,
 ) {
     val tint = remember(stripeColor) { moodTint(stripeColor) }
+    val source = remember { MutableInteractionSource() }
 
     var titleWraps by remember(title) { mutableStateOf(false) }
 
@@ -608,10 +611,12 @@ fun MoodTile(
     Box(
         modifier = modifier
             .height(76.dp)
+            .pressBounce(source, 0.96f)
             .clip(RoundedCornerShape(14.dp))
 
             .background(brush = tileBrush)
-            .clickable(onClick = onClick),
+            .glassEdge(RoundedCornerShape(14.dp))
+            .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick),
     ) {
 
         Box(
@@ -708,6 +713,13 @@ private fun BoxScope.LayeredCover(
             }
             .background(SearchColors.TileHigh),
     ) {
+        // stays visible while the cover is missing or still loading
+        Icon(
+            painter = painterResource(R.drawable.music_note),
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.28f),
+            modifier = Modifier.align(Alignment.Center).size(size / 2),
+        )
         if (url != null) {
             AsyncImage(
 
