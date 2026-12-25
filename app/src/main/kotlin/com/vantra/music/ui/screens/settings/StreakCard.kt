@@ -113,7 +113,7 @@ internal fun StreakCard(info: StreakInfo, onRecover: () -> Unit = {}) {
             .fillMaxWidth()
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             .clip(RoundedCornerShape(22.dp))
-            .warmGlass(RoundedCornerShape(22.dp))
+            .background(androidx.compose.ui.graphics.Color(0xFF17171A))
             .padding(PaddingValues(horizontal = 20.dp, vertical = 20.dp)),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {

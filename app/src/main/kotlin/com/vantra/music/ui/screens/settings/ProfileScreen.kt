@@ -273,6 +273,36 @@ fun ProfileScreen(navController: NavController) {
     val joinedText = "joined at " + joinedDate.format(DateLong)
     val photo: Any? = profilePicUri.takeIf { it.isNotBlank() }?.let { if (it.contains("://")) it else "file://$it" }
 
+    // the new page is the front door; the flip-and-scratch card opens on top of it
+    var showCard by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (!showCard) {
+        val openDevSpaceAt: (Int) -> Unit = { person ->
+            zoomOutState.dismissAll()
+            navController.navigate("developer_space?person=$person")
+        }
+        val available = updateState as? com.vantra.music.core.updater.UpdateState.Available
+        ProfileHome(
+            name = accountName,
+            photo = photo,
+            cardNumber = cardNumber,
+            joinedText = joinedText.replace("joined at", "Bergabung"),
+            totalMs = totalListeningMs,
+            streak = streak,
+            onRecover = streakView.onRecover,
+            updateAvailable = available != null,
+            onOpenCard = { showCard = true },
+            onStats = { navController.navigate("stats") },
+            onVersion = {
+                if (available != null) zoomOutState.showUpdateSheet(available, onOpenDevSpace = openDevSpaceAt)
+                else zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpaceAt)
+            },
+            onDeveloper = { navController.navigate("developer_space") },
+            onSettings = { navController.navigate("vantra_settings") },
+        )
+        return
+    }
+    androidx.activity.compose.BackHandler { showCard = false }
+
     // ---- header state -------------------------------------------------------------------------
     var stage by remember { mutableStateOf(HeaderStage.Collapsed) }
     var expand by remember { mutableFloatStateOf(0f) }
