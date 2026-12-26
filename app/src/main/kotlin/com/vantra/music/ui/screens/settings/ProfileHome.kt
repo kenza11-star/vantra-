@@ -34,7 +34,7 @@ import com.vantra.music.utils.StreakInfo
 private val Silver = Brush.linearGradient(listOf(Color(0xFFF6F6F8), Color(0xFFB9B9BF), Color(0xFFD9D9DE)))
 private val Ink = Color(0xFF09090A)
 
-/** The profile page. The flip-and-scratch ID card lives one tap away, behind [onOpenCard]. */
+/** The profile page. The flip-and-scratch ID card lives one tap away, behind [onRecap]. */
 @Composable
 internal fun ProfileHome(
     name: String,
@@ -45,15 +45,16 @@ internal fun ProfileHome(
     streak: StreakInfo,
     onRecover: () -> Unit,
     updateAvailable: Boolean,
-    onOpenCard: () -> Unit,
+    onEdit: () -> Unit,
+    onRecap: () -> Unit,
     onStats: () -> Unit,
     onVersion: () -> Unit,
     onDeveloper: () -> Unit,
     onSettings: () -> Unit,
 ) {
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF08080A)).verticalScroll(rememberScrollState())
-            .statusBarsPadding().padding(12.dp),
+        Modifier.fillMaxSize().background(Color(0xFF08080A)).statusBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
@@ -74,17 +75,17 @@ internal fun ProfileHome(
                 )
                 Text("$joinedText  |  USR#$cardNumber", color = Color(0xFFC4C4CA), fontSize = 12.sp)
                 Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Pill("Ubah foto & profil", Color.White, Color.Black, Modifier.weight(1f), onOpenCard)
+                    Pill("Ubah foto & profil", Color.White, Color.Black, Modifier.weight(1f), onEdit)
                     Pill("Lihat statistik", Color(0x22FFFFFF), Color.White, Modifier.weight(1f), onStats)
                 }
             }
         }
 
-        Row(Modifier.height(200.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val minutes = totalMs / 60_000
             Column(
                 Modifier.weight(1.2f).fillMaxHeight().silver().clickable(onClick = onStats).padding(20.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text("Didengar", color = Ink)
                 Column {
@@ -103,10 +104,10 @@ internal fun ProfileHome(
             }
         }
 
-        Column(Modifier.fillMaxWidth().silver().clickable(onClick = onOpenCard).padding(18.dp)) {
+        Column(Modifier.fillMaxWidth().silver().clickable(onClick = onRecap).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Rekap bulananmu", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                Pill("Balik & gosok", Ink, Color.White, onClick = onOpenCard)
+                Pill("Balik & gosok", Ink, Color.White, onClick = onRecap)
             }
             Canvas(Modifier.padding(top = 14.dp).fillMaxWidth().height(40.dp)) {
                 var x = 0f
@@ -121,7 +122,7 @@ internal fun ProfileHome(
             }
         }
 
-        StreakCard(streak, onRecover = onRecover)
+        StreakTile(streak, onRecover)
 
         Row(
             Modifier.fillMaxWidth().clip(CircleShape).background(Color(0xFF050506)).padding(12.dp),
@@ -189,5 +190,39 @@ private fun ChromeFlame() {
             drawPath(inner, chrome)
             drawPath(inner, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(0.5f))
         }
+    }
+}
+
+@Composable
+private fun StreakTile(info: StreakInfo, onRecover: () -> Unit) {
+    val next = info.next
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0xFF17171A)).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("${info.current} hari", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    when {
+                        !info.listenedToday -> "Dengerin hari ini biar apinya nggak padam."
+                        next != null -> "${info.daysToNext} hari lagi menuju api ${next.label}."
+                        else -> "Api tertinggi. Kamu legenda."
+                    },
+                    color = Color(0xFFC4C4CA), fontSize = 13.sp,
+                )
+            }
+            Canvas(Modifier.padding(start = 12.dp).size(80.dp)) {
+                drawCircle(Brush.sweepGradient(listOf(Color.White, Color(0xFF44444A), Color(0xFFEEEEEE), Color(0xFF222226), Color.White)))
+                for (ring in 1..3) drawCircle(Color(0x55000000), radius = size.minDimension * (0.18f + ring * 0.08f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                drawCircle(Ink, radius = size.minDimension * 0.17f)
+                drawCircle(Color(0xFFDDDDDD), radius = 3.dp.toPx())
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0xFF333338))) {
+            Box(Modifier.fillMaxWidth(info.progress.coerceIn(0.03f, 1f)).fillMaxHeight().background(Color.White))
+        }
+        Text("Pemulihan minggu ini: ${info.chancesLeft}", color = Color(0xFFA6A6AC), fontSize = 12.sp)
+        if (info.gray && info.chancesLeft > 0) Pill("Pulihkan streak", Color.White, Color.Black, Modifier.fillMaxWidth(), onRecover)
     }
 }
