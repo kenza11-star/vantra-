@@ -229,9 +229,12 @@ fun ProfileScreen(navController: NavController) {
     var editing by remember { mutableStateOf(false) }
     var recapOpen by remember { mutableStateOf(false) }
     var recapLines by remember { mutableStateOf<List<String>?>(null) }
+    var recapStats by remember { mutableStateOf<com.vantra.music.ui.screens.recap.ListeningStats?>(null) }
+    val liked by database.likedSongsByCreateDateAsc().collectAsState(initial = emptyList())
     LaunchedEffect(recapOpen) {
         if (!recapOpen) return@LaunchedEffect
         val ready = RecapRepository.recapFor(database, LocalDate.now(), force = forceRecap) as? RecapAvailability.Ready
+        recapStats = ready?.stats
         recapLines = ready?.stats?.let {
             listOf("${it.totalMs / 60_000} menit", "${it.plays} kali diputar", "${it.songCount} lagu", "${it.artistCount} artis")
         }
@@ -289,7 +292,12 @@ fun ProfileScreen(navController: NavController) {
         },
         onDismiss = { editing = false },
     )
-    if (recapOpen) ScratchRecapDialog(recapLines) { recapOpen = false }
+    if (recapOpen) {
+        // most played first, then liked songs
+        val covers = (recapStats?.topSongs.orEmpty().mapNotNull { it.thumbnailUrl } + liked.mapNotNull { it.song.thumbnailUrl })
+            .distinct().take(20)
+        ScratchRecapDialog(recapLines, recapStats, accountName, totalListeningMs, covers) { recapOpen = false }
+    }
 }
 
 @Composable

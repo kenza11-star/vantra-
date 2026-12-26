@@ -115,10 +115,17 @@ private fun DrawScope.barcode() {
 
 /** Ticket flips in, its barcode is scanned, the coating is rubbed off, then the month plays as slides. */
 @Composable
-internal fun ScratchRecapDialog(lines: List<String>?, onDismiss: () -> Unit) {
+internal fun ScratchRecapDialog(
+    lines: List<String>?,
+    stats: com.vantra.music.ui.screens.recap.ListeningStats?,
+    name: String,
+    allTimeMs: Long,
+    covers: List<String>,
+    onDismiss: () -> Unit,
+) {
     var story by remember { mutableStateOf(false) }
     Overlay(onDismiss) {
-        if (story && lines != null) Story(lines, onDismiss) else Ticket(lines, onDismiss) { story = true }
+        if (story && stats != null) RecapShow(stats, name, allTimeMs, covers, onDismiss) else Ticket(lines, onDismiss) { story = true }
     }
 }
 
@@ -195,60 +202,3 @@ private fun BoxScope.Ticket(lines: List<String>?, onDismiss: () -> Unit, onRevea
     }
 }
 
-@Composable
-private fun BoxScope.Story(lines: List<String>, onDismiss: () -> Unit) {
-    var page by remember { mutableIntStateOf(0) }
-    val progress = remember { Animatable(0f) }
-    val enter = remember { Animatable(0f) }
-    val count = remember { Animatable(0f) }
-    val last = lines.size
-    val value = lines.getOrNull(page)?.substringBefore(' ')?.toFloatOrNull() ?: 0f
-    val spin by rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "spin")
-    LaunchedEffect(page) {
-        enter.snapTo(0f)
-        enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 200f))
-    }
-    LaunchedEffect(page) {
-        count.snapTo(0f)
-        count.animateTo(value, tween(1100, easing = FastOutSlowInEasing))
-    }
-    LaunchedEffect(page) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(3400, easing = LinearEasing))
-        if (page < last) page++
-    }
-    Canvas(Modifier.align(Alignment.Center).size(340.dp).graphicsLayer { rotationZ = spin; alpha = 0.35f }) {
-        for (ring in 1..5) drawCircle(Brush.sweepGradient(Chrome + Color.Transparent + Chrome), radius = size.minDimension / 2 * ring / 5, style = Stroke(2.dp.toPx()))
-    }
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { if (page < last) page++ })
-    Row(Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        for (i in 0..last) Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(Color(0xFF34343A))) {
-            Box(Modifier.fillMaxWidth(if (i < page) 1f else if (i == page) progress.value else 0f).fillMaxHeight().background(Color.White))
-        }
-    }
-    Column(
-        Modifier.align(Alignment.Center).padding(28.dp).graphicsLayer {
-            alpha = enter.value.coerceIn(0f, 1f)
-            scaleX = 0.7f + 0.3f * enter.value
-            scaleY = 0.7f + 0.3f * enter.value
-            translationY = (1f - enter.value) * 90.dp.toPx()
-        },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (page < last) {
-            Text("Bulan ini", color = Color(0xFF9A9AA0))
-            Text("${count.value.toInt()}", color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.ExtraBold)
-            Text(lines[page].substringAfter(' '), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-        } else {
-            Text("Ringkasanmu", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-            lines.forEach {
-                Text(
-                    it, color = Black, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(CircleShape).background(Brush.linearGradient(Chrome)).padding(14.dp),
-                )
-            }
-            PillButton("Selesai", true, Modifier.fillMaxWidth(), onDismiss)
-        }
-    }
-}
