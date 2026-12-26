@@ -152,7 +152,7 @@ internal fun BoxScope.Ticket(lines: List<String>?, name: String, onDismiss: () -
                         },
                 ) {
                     moves // redraws as the finger moves
-                    val x = (t * 3f % 1f) * size.width * 2f - size.width / 2f
+                    val x = 0.5f * size.width * 2f - size.width / 2f
                     drawRect(Brush.linearGradient(listOf(Color(0xFF8E8E96), Color(0xFFB8C6E8), Color(0xFFF4F4F6), Color(0xFFE3C9E6), Color(0xFF8E8E96)), Offset(x - size.width, 0f), Offset(x + size.width, size.height)))
                     for (i in 0..24) drawLine(Color(0x22000000), Offset(i * 16.dp.toPx(), 0f), Offset(i * 16.dp.toPx() - size.height, size.height), 1.dp.toPx())
                     drawPath(strokes, Color.Black, style = Stroke(46.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Clear)

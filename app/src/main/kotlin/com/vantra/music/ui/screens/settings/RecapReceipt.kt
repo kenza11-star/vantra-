@@ -159,12 +159,12 @@ internal fun BoxScope.RecapReceipt(stats: ListeningStats, name: String) {
                 Mono("PESANAN #0001 UNTUK ${name.uppercase()}")
                 Mono(LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", Locale("id"))).uppercase())
                 Rule()
-                Mono("QTY  LAGU", "DURASI", bold = true)
+                Mono("NO   LAGU", "DIPUTAR", bold = true)
                 Rule()
-                top.forEach { Mono("%02d   ${it.title} - ${it.artistName}".format(it.plays).uppercase(), clock(it.playTimeMs)) }
+                top.forEachIndexed { i, it -> Mono("0${i + 1}   ${it.title} - ${it.artistName}".uppercase(), "${it.plays}x") }
                 Rule()
                 Mono("JUMLAH ITEM:", "${top.size}")
-                Mono("TOTAL:", clock(top.sumOf { it.playTimeMs }), bold = true)
+                Mono("TOTAL DIPUTAR:", "${top.sumOf { it.plays }}x", bold = true)
                 Rule()
                 Mono("KARTU #: **** **** ${LocalDate.now().year}")
                 Mono("PEMEGANG: ${name.uppercase()}")

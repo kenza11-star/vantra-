@@ -167,7 +167,7 @@ internal fun BoxScope.RecapShow(
             Modifier.fillMaxSize().graphicsLayer {
                 val far = kotlin.math.abs(turn)
                 cameraDistance = 16f * density
-                alpha = (1f - far * far).coerceIn(0f, 1f)
+                alpha = (1f - far * 1.6f).coerceIn(0f, 1f)
                 // four different turns, so two pages in a row never move alike
                 when (page % 4) {
                     0 -> { translationX = turn * size.width; rotationY = turn * 80f; scaleX = 1f - far * 0.2f; scaleY = scaleX }
@@ -250,17 +250,6 @@ internal fun BoxScope.RecapShow(
                 }
             }
         }
-    }
-    // a band of light crosses the screen with every turn
-    Canvas(Modifier.fillMaxSize()) {
-        val x = (sweep.value * 2.4f - 0.7f) * size.width
-        if (sweep.value < 1f) drawRect(
-            Brush.linearGradient(
-                listOf(Color.Transparent, Color(0x55FFFFFF), Color.Transparent),
-                start = androidx.compose.ui.geometry.Offset(x - 130.dp.toPx(), 0f),
-                end = androidx.compose.ui.geometry.Offset(x + 130.dp.toPx(), 260.dp.toPx()),
-            ),
-        )
     }
     Row(Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
         for (i in 0 until PAGES) Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color(0x44FFFFFF))) {
