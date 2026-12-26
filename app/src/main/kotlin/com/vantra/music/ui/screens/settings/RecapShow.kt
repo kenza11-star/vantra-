@@ -147,6 +147,22 @@ internal fun BoxScope.RecapShow(
     }
     val songs = stats.topSongs
     val artists = stats.topArtists
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snippet = remember { com.vantra.music.ui.screens.recap.RecapSnippetPlayer(context, scope) }
+    val mainPlayer = com.vantra.music.LocalPlayerConnection.current?.player
+    DisposableEffect(snippet) {
+        mainPlayer?.pause()
+        onDispose { snippet.release() }
+    }
+    LaunchedEffect(page) {
+        when (page) {
+            5 -> songs.firstOrNull { it.artistName.contains(artists.firstOrNull()?.name.orEmpty(), ignoreCase = true) }
+                ?.let { snippet.play(it.id) } ?: snippet.stop()
+            7, 8 -> songs.firstOrNull()?.let { snippet.play(it.id, fadeInMs = 2200) }
+            else -> snippet.stop()
+        }
+    }
     AnimatedContent(
         page,
         transitionSpec = { fadeIn(tween(1300), 0.99f) togetherWith fadeOut(tween(1300), 0.99f) },
@@ -220,6 +236,7 @@ internal fun BoxScope.RecapShow(
                 6 -> Gallery(
                     "Lagu teratasmu",
                     songs.take(10).map { GalleryItem(it.thumbnailUrl, it.title, it.artistName, it.playTimeMs / 60_000, it.plays) },
+                    onOpen = { i -> if (i != null) snippet.play(songs[i].id) else snippet.stop() },
                 ) { page++ }
                 7 -> {
                     val t by loop(1600)

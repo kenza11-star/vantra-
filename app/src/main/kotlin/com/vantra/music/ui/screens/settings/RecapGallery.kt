@@ -13,6 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
@@ -38,6 +41,21 @@ private fun Chip(text: String, solid: Boolean, onClick: () -> Unit) = Text(
 
 private val Frames = listOf(Color(0xFFE0353F), Color(0xFF1FA463), Color(0xFFF2D32C), Color(0xFF5B3FE0), Color(0xFF14B8B0), Color(0xFFF0529C), Color(0xFFFF7A1A))
 
+/** A card bent like a banner wrapped round the tunnel. */
+private object Curved : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val bow = size.height * 0.09f
+        val path = Path().apply {
+            moveTo(0f, 0f)
+            quadraticTo(size.width / 2f, bow * 2f, size.width, 0f)
+            lineTo(size.width, size.height - bow)
+            quadraticTo(size.width / 2f, size.height + bow, 0f, size.height - bow)
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
+
 private class Spot(val x: Float, val y: Float, val scale: Float, val turn: Float)
 
 /** Where a card sits on the spiral. [depth] 0 is nearest; larger runs into the tunnel. Units are dp. */
@@ -52,7 +70,7 @@ private fun spot(depth: Float): Spot {
  * keeps it going, dragging scrubs, and tapping a cover opens it.
  */
 @Composable
-internal fun Gallery(heading: String, items: List<GalleryItem>, onNext: () -> Unit) {
+internal fun Gallery(heading: String, items: List<GalleryItem>, onOpen: (Int?) -> Unit = {}, onNext: () -> Unit) {
     if (items.isEmpty()) return
     val n = items.size
     var pos by remember { mutableFloatStateOf(-3f) }
@@ -61,6 +79,7 @@ internal fun Gallery(heading: String, items: List<GalleryItem>, onNext: () -> Un
     var intro by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf<Int?>(null) }
     var from by remember { mutableStateOf(Spot(0f, 0f, 1f, 0f)) }
+    LaunchedEffect(selected) { onOpen(selected) }
     val base by remember(n) { derivedStateOf { floor(pos).toInt() } }
     val front by remember(n) { derivedStateOf { (pos + 0.5f).let { floor(it).toInt() }.mod(n) } }
     LaunchedEffect(Unit) {
@@ -133,9 +152,9 @@ internal fun Gallery(heading: String, items: List<GalleryItem>, onNext: () -> Un
                             depth < 0f -> (1f + depth * 1.6f).coerceIn(0f, 1f)
                             else -> (1f - depth / (n * 0.95f)).coerceIn(0.12f, 1f)
                         } * if (selected == null) 1f else 0.2f
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Curved
                         clip = true
-                    }.background(Frames[i % Frames.size]).padding(7.dp).clip(RoundedCornerShape(8.dp)),
+                    }.background(Frames[i % Frames.size]).padding(7.dp).clip(Curved),
                 )
             }
         }
