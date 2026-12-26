@@ -100,8 +100,19 @@ private fun BoxScope.Collage(covers: List<String>, title: String) {
 
 @Composable
 private fun BoxScope.Middle(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.align(Alignment.Center).padding(28.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally, content,
+    Modifier.align(Alignment.Center).padding(28.dp).swaying(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally, content,
 )
+
+/** A slow drift in 3D so nothing ever sits flat. */
+@Composable
+private fun Modifier.swaying(): Modifier {
+    val t by loop(8000)
+    return graphicsLayer {
+        rotationY = sin(t * 2f * PI.toFloat()) * 11f
+        rotationX = cos(t * 2f * PI.toFloat()) * 6f
+        cameraDistance = 12f * density
+    }
+}
 
 @Composable
 private fun CountUp(target: Long, size: Int) {
@@ -154,12 +165,20 @@ internal fun BoxScope.RecapShow(
         }
         Box(
             Modifier.fillMaxSize().graphicsLayer {
-                translationX = turn * size.width
-                rotationY = turn * 75f
-                scaleX = 1f - kotlin.math.abs(turn) * 0.25f
-                scaleY = scaleX
-                alpha = 1f - kotlin.math.abs(turn) * 0.5f
+                val far = kotlin.math.abs(turn)
                 cameraDistance = 16f * density
+                alpha = (1f - far * far).coerceIn(0f, 1f)
+                // four different turns, so two pages in a row never move alike
+                when (page % 4) {
+                    0 -> { translationX = turn * size.width; rotationY = turn * 80f; scaleX = 1f - far * 0.2f; scaleY = scaleX }
+                    1 -> { rotationY = turn * 110f; scaleX = 1f - far * 0.45f; scaleY = scaleX }
+                    2 -> {
+                        scaleX = if (turn > 0f) 1f - turn * 0.8f else 1f - turn * 2f
+                        scaleY = scaleX
+                        rotationZ = turn * 18f
+                    }
+                    else -> { translationY = turn * size.height * 0.85f; rotationX = -turn * 75f; scaleX = 1f - far * 0.2f; scaleY = scaleX }
+                }
             }.background(Color.Black),
         ) {
             when (current) {
@@ -220,7 +239,7 @@ internal fun BoxScope.RecapShow(
                         T("${song.artistName} · ${song.plays} kali", 15, Dim)
                     }
                 }
-                9 -> Receipt(stats)
+                9 -> RecapReceipt(stats, name)
                 else -> {
                     Collage(covers, "REKAP\nSELESAI")
                     Text(
@@ -256,48 +275,3 @@ private fun Line(left: String, right: String) = Row(Modifier.fillMaxWidth()) {
     Text(right, color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 }
 
-/** A receipt that feeds slowly out of a slot, line by line, then sways. */
-@Composable
-private fun BoxScope.Receipt(stats: ListeningStats) {
-    val feed = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(900)
-        for (step in 1..12) {
-            feed.animateTo(step / 12f, tween(260, easing = FastOutSlowInEasing))
-            kotlinx.coroutines.delay(90)
-        }
-    }
-    val sway by loop(5000)
-    Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 70.dp, start = 30.dp, end = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(16.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF55555C), Color(0xFF17171A)))))
-        Box(Modifier.padding(horizontal = 14.dp).graphicsLayer { clip = true; shape = androidx.compose.ui.graphics.RectangleShape }) {
-            Column(
-                Modifier.fillMaxWidth().graphicsLayer {
-                    translationY = -(1f - feed.value) * size.height
-                    rotationZ = sin(sway * 2f * PI.toFloat()) * 1.2f * feed.value
-                    rotationX = sin(sway * 2f * PI.toFloat()) * 6f * feed.value
-                    transformOrigin = TransformOrigin(0.5f, 0f)
-                }.background(Color(0xFFF4F1EA)).padding(22.dp),
-                Arrangement.spacedBy(9.dp),
-            ) {
-                T("STRUK VANTRA", 24, Color.Black, modifier = Modifier.fillMaxWidth())
-                T(stats.range.label.uppercase(), 12, Color.Black, FontWeight.Medium, Modifier.fillMaxWidth())
-                stats.topSongs.take(5).forEachIndexed { i, song -> Line("${i + 1}. ${song.title}", "${song.plays}x") }
-                T("- - - - - - - - - - - - - - -", 14, Color.Black, modifier = Modifier.fillMaxWidth())
-                Line("Total menit", "${stats.totalMs / 60_000}")
-                Line("Lagu", "${stats.songCount}")
-                Line("Artis", "${stats.artistCount}")
-                Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(44.dp)) {
-                    var x = 0f
-                    var i = 0
-                    while (x < size.width) {
-                        val w = intArrayOf(3, 1, 4, 2)[i++ % 4].dp.toPx()
-                        drawRect(Color.Black, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
-                        x += w + 2.dp.toPx()
-                    }
-                }
-                T("Terima kasih sudah mendengarkan", 12, Color.Black, FontWeight.Medium, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}

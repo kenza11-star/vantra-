@@ -43,7 +43,7 @@ private fun Overlay(onDismiss: () -> Unit, content: @Composable BoxScope.() -> U
     }
 
 @Composable
-private fun PillButton(text: String, solid: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun PillButton(text: String, solid: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     Text(
         text, color = if (solid) Black else Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -125,80 +125,7 @@ internal fun ScratchRecapDialog(
 ) {
     var story by remember { mutableStateOf(false) }
     Overlay(onDismiss) {
-        if (story && stats != null) RecapShow(stats, name, allTimeMs, covers, onDismiss) else Ticket(lines, onDismiss) { story = true }
-    }
-}
-
-@Composable
-private fun BoxScope.Ticket(lines: List<String>?, onDismiss: () -> Unit, onRevealed: () -> Unit) {
-    val flip = remember { Animatable(180f) }
-    val scan = remember { Animatable(0f) }
-    val coat = remember { Animatable(1f) }
-    var scanned by remember { mutableStateOf(false) }
-    var revealed by remember { mutableStateOf(false) }
-    val strokes = remember { Path() }
-    val visited = remember { mutableSetOf<Int>() }
-    var moves by remember { mutableIntStateOf(0) }
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) {
-        flip.animateTo(0f, spring(dampingRatio = 0.62f, stiffness = 120f))
-        scan.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
-        scanned = true
-    }
-    LaunchedEffect(revealed) {
-        if (!revealed) return@LaunchedEffect
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        coat.animateTo(0f, tween(650))
-        delay(700)
-        onRevealed()
-    }
-    Column(
-        Modifier.align(Alignment.Center).padding(24.dp)
-            .graphicsLayer { rotationY = flip.value; cameraDistance = 14f * density }
-            .clip(RoundedCornerShape(36.dp)).background(Brush.linearGradient(Chrome)).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text("Rekap bulananmu", color = Black, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-        Canvas(Modifier.fillMaxWidth().height(56.dp)) {
-            barcode()
-            if (!scanned) drawRect(Color(0xFFFF7A1A), Offset(scan.value * (size.width - 4.dp.toPx()), -6.dp.toPx()), Size(4.dp.toPx(), size.height + 12.dp.toPx()))
-        }
-        Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)).background(Black)) {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (lines == null) Text("Rekap belum tersedia.\nDengerin lagu lagi, ya.", color = Color.White, textAlign = TextAlign.Center)
-                else lines.forEach { Text(it, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
-            }
-            if (lines != null && coat.value > 0f) Canvas(
-                Modifier.fillMaxSize()
-                    .graphicsLayer {
-                        alpha = coat.value
-                        scaleX = 2f - coat.value
-                        scaleY = 2f - coat.value
-                        compositingStrategy = CompositingStrategy.Offscreen
-                    }
-                    .pointerInput(scanned) {
-                        if (scanned) detectDragGestures(onDragStart = { strokes.moveTo(it.x, it.y) }) { change, _ ->
-                            change.consume()
-                            val at = change.position
-                            strokes.lineTo(at.x, at.y)
-                            moves++
-                            val col = (at.x / size.width * 6).toInt()
-                            val row = (at.y / size.height * 4).toInt()
-                            if (col in 0..5 && row in 0..3) visited.add(row * 6 + col)
-                            if (visited.size >= 11) revealed = true
-                        }
-                    },
-            ) {
-                moves // redraws as the finger moves
-                drawRect(Brush.linearGradient(listOf(Color(0xFF55555C), Color(0xFFE4E4E8), Color(0xFF6E6E76), Color(0xFFCFCFD4))))
-                drawPath(strokes, Color.Black, style = Stroke(46.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Clear)
-            }
-        }
-        Text(
-            if (!scanned) "Memindai barcode…" else if (lines != null) "Gosok dengan jarimu" else "",
-            color = Black, fontWeight = FontWeight.SemiBold, modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
-        PillButton("Tutup", false, Modifier.fillMaxWidth(), onDismiss)
+        if (story && stats != null) RecapShow(stats, name, allTimeMs, covers, onDismiss) else Ticket(lines, name, onDismiss) { story = true }
     }
 }
 
