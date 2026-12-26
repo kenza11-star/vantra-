@@ -69,11 +69,17 @@ internal fun ProfileHome(
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xEB000000))))
             Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
                 Pill("● ${streak.current} hari streak", Color(0x33FFFFFF), Color.White)
-                Text(
-                    name, color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                Text("$joinedText  |  USR#$cardNumber", color = Color(0xFFC4C4CA), fontSize = 12.sp)
+                Row(Modifier.clickable(onClick = onEdit), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        name, color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(painterResource(R.drawable.edit), "Ubah nama", tint = Color.White, modifier = Modifier.padding(start = 10.dp).size(22.dp))
+                }
+                Row(Modifier.clickable(onClick = onEdit), verticalAlignment = Alignment.CenterVertically) {
+                    Text("$joinedText  |  USR#$cardNumber", color = Color(0xFFC4C4CA), fontSize = 12.sp)
+                    Icon(painterResource(R.drawable.edit), "Ubah nomor", tint = Color(0xFFC4C4CA), modifier = Modifier.padding(start = 8.dp).size(14.dp))
+                }
                 Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Pill("Ubah foto & profil", Color.White, Color.Black, Modifier.weight(1f), onEdit)
                     Pill("Lihat statistik", Color(0x22FFFFFF), Color.White, Modifier.weight(1f), onStats)
