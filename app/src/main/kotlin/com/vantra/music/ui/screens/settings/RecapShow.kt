@@ -74,34 +74,11 @@ private fun Wall(covers: List<String>, dim: Float) {
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
 }
 
-/** Covers on a tilted ring around a light. [spin] is the ring's angle in radians. */
-@Composable
-private fun BoxScope.Ring(covers: List<String?>, spin: () -> Float) {
-    Box(Modifier.align(Alignment.Center).size(260.dp).background(Brush.radialGradient(listOf(Color(0x99FFFFFF), Color.Transparent))))
-    covers.forEachIndexed { i, url ->
-        Cover(
-            url,
-            Modifier.align(Alignment.Center).size(108.dp, 132.dp).graphicsLayer {
-                val a = spin() + i * 2f * PI.toFloat() / covers.size + PI.toFloat() / 2f
-                val near = (sin(a) + 1f) / 2f
-                translationX = cos(a) * 140.dp.toPx()
-                translationY = sin(a) * 190.dp.toPx()
-                scaleX = 0.45f + 0.75f * near
-                scaleY = scaleX
-                alpha = 0.35f + 0.65f * near
-                rotationY = -cos(a) * 45f
-                rotationZ = cos(a) * 9f
-                cameraDistance = 10f * density
-            },
-        )
-    }
-}
-
 /** Covers fly in from all sides and keep floating around a huge title. */
 @Composable
 private fun BoxScope.Collage(covers: List<String>, title: String) {
     val arrive = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { arrive.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 45f)) }
+    LaunchedEffect(Unit) { arrive.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 16f)) }
     val t by loop(6_000)
     val spots = listOf(-120 to -250, -20 to -275, 95 to -245, -140 to -150, -40 to -165, 130 to -135, -150 to 30, 148 to 15, -105 to 150, 5 to 170, 112 to 145, -135 to 265, -15 to 280, 110 to 262)
     Box(Modifier.align(Alignment.Center)) {
@@ -133,6 +110,7 @@ private fun CountUp(target: Long, size: Int) {
     T("${a.value.toInt()}", size)
 }
 
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 internal fun BoxScope.RecapShow(
     stats: ListeningStats,
@@ -142,26 +120,48 @@ internal fun BoxScope.RecapShow(
     onDismiss: () -> Unit,
 ) {
     var page by remember { mutableIntStateOf(0) }
-    val progress = remember { Animatable(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    val sweep = remember { Animatable(0f) }
     LaunchedEffect(page) {
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween(if (page == 4) 6500 else 5000, easing = LinearEasing))
+        progress = 0f
+        // the two ring pages wait for the listener
+        if (page == 4 || page == 6) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (progress < 1f) withFrameNanos { now -> progress += (now - last) / 7.5e9f; last = now }
         if (page < PAGES - 1) page++
+    }
+    LaunchedEffect(page) {
+        sweep.snapTo(0f)
+        sweep.animateTo(1f, tween(1500, easing = FastOutSlowInEasing))
     }
     val songs = stats.topSongs
     val artists = stats.topArtists
     AnimatedContent(
         page,
-        transitionSpec = {
-            (fadeIn(tween(600)) + scaleIn(spring(dampingRatio = 0.8f, stiffness = 120f), 0.8f)) togetherWith
-                (fadeOut(tween(350)) + scaleOut(tween(350), 1.2f))
-        },
+        transitionSpec = { fadeIn(tween(1300), 0.99f) togetherWith fadeOut(tween(1300), 0.99f) },
         modifier = Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures { at -> if (at.x < size.width / 3) { if (page > 0) page-- } else if (page < PAGES - 1) page++ }
         },
         label = "recap",
     ) { current ->
-        Box(Modifier.fillMaxSize()) {
+        // pages turn like the faces of a cube
+        val turn by transition.animateFloat({ tween(1300, easing = CubicBezierEasing(0.7f, 0f, 0.2f, 1f)) }, label = "turn") {
+            when (it) {
+                EnterExitState.PreEnter -> 1f
+                EnterExitState.Visible -> 0f
+                EnterExitState.PostExit -> -1f
+            }
+        }
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                translationX = turn * size.width
+                rotationY = turn * 75f
+                scaleX = 1f - kotlin.math.abs(turn) * 0.25f
+                scaleY = scaleX
+                alpha = 1f - kotlin.math.abs(turn) * 0.5f
+                cameraDistance = 16f * density
+            }.background(Color.Black),
+        ) {
             when (current) {
                 0 -> {
                     Wall(covers, 0.55f)
@@ -185,12 +185,10 @@ internal fun BoxScope.RecapShow(
                         }
                     }
                 }
-                4 -> {
-                    val spin = remember { Animatable(-6f * PI.toFloat()) }
-                    LaunchedEffect(Unit) { spin.animateTo(0f, tween(5200, easing = CubicBezierEasing(0.1f, 0.7f, 0.1f, 1f))) }
-                    Ring(artists.take(10).map { it.thumbnailUrl }) { spin.value }
-                    T("Siapa artis nomor satumu?", 26, modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(48.dp))
-                }
+                4 -> Gallery(
+                    "Artis teratasmu",
+                    artists.take(10).map { GalleryItem(it.thumbnailUrl, it.name, "Artis", it.playTimeMs / 60_000, it.plays) },
+                ) { page++ }
                 5 -> artists.firstOrNull()?.let { artist ->
                     Wall(listOfNotNull(artist.thumbnailUrl) + covers.take(5), 0.82f)
                     Middle {
@@ -200,24 +198,10 @@ internal fun BoxScope.RecapShow(
                         T("${artist.playTimeMs / 60_000} menit · ${artist.plays} kali diputar", 15, Dim)
                     }
                 }
-                6 -> Middle {
-                    T("Lagu teratasmu", 30)
-                    songs.take(5).forEachIndexed { i, song ->
-                        Rise(150 + i * 140) {
-                            Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xFF17171A)).padding(10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                T("${i + 1}", 24, modifier = Modifier.width(36.dp))
-                                Cover(song.thumbnailUrl, Modifier.size(58.dp), round = 12.dp)
-                                Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                                    Text(song.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(song.artistName, color = Dim, fontSize = 12.sp, maxLines = 1)
-                                }
-                            }
-                        }
-                    }
-                }
+                6 -> Gallery(
+                    "Lagu teratasmu",
+                    songs.take(10).map { GalleryItem(it.thumbnailUrl, it.title, it.artistName, it.playTimeMs / 60_000, it.plays) },
+                ) { page++ }
                 7 -> {
                     val t by loop(1600)
                     Middle {
@@ -236,22 +220,7 @@ internal fun BoxScope.RecapShow(
                         T("${song.artistName} · ${song.plays} kali", 15, Dim)
                     }
                 }
-                9 -> Middle {
-                    val drop = remember { Animatable(-1.4f) }
-                    LaunchedEffect(Unit) { drop.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 40f)) }
-                    Column(
-                        Modifier.fillMaxWidth().graphicsLayer { translationY = drop.value * size.height; rotationZ = drop.value * 8f - 2f }
-                            .background(Color(0xFFF4F1EA)).padding(22.dp),
-                        Arrangement.spacedBy(7.dp),
-                    ) {
-                        T("STRUK VANTRA", 22, Color.Black, modifier = Modifier.fillMaxWidth())
-                        songs.take(5).forEach { Line(it.title, "${it.plays}x") }
-                        T("- - - - - - - - - - - - - - -", 14, Color.Black, modifier = Modifier.fillMaxWidth())
-                        Line("Total menit", "${stats.totalMs / 60_000}")
-                        Line("Lagu", "${stats.songCount}")
-                        Line("Artis", "${stats.artistCount}")
-                    }
-                }
+                9 -> Receipt(stats)
                 else -> {
                     Collage(covers, "REKAP\nSELESAI")
                     Text(
@@ -263,9 +232,20 @@ internal fun BoxScope.RecapShow(
             }
         }
     }
+    // a band of light crosses the screen with every turn
+    Canvas(Modifier.fillMaxSize()) {
+        val x = (sweep.value * 2.4f - 0.7f) * size.width
+        if (sweep.value < 1f) drawRect(
+            Brush.linearGradient(
+                listOf(Color.Transparent, Color(0x55FFFFFF), Color.Transparent),
+                start = androidx.compose.ui.geometry.Offset(x - 130.dp.toPx(), 0f),
+                end = androidx.compose.ui.geometry.Offset(x + 130.dp.toPx(), 260.dp.toPx()),
+            ),
+        )
+    }
     Row(Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
         for (i in 0 until PAGES) Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color(0x44FFFFFF))) {
-            Box(Modifier.fillMaxWidth(if (i < page) 1f else if (i == page) progress.value else 0f).fillMaxHeight().background(Color.White))
+            Box(Modifier.fillMaxWidth(if (i < page) 1f else if (i == page) progress else 0f).fillMaxHeight().background(Color.White))
         }
     }
 }
@@ -274,4 +254,50 @@ internal fun BoxScope.RecapShow(
 private fun Line(left: String, right: String) = Row(Modifier.fillMaxWidth()) {
     Text(left, Modifier.weight(1f), Color.Black, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(right, color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+}
+
+/** A receipt that feeds slowly out of a slot, line by line, then sways. */
+@Composable
+private fun BoxScope.Receipt(stats: ListeningStats) {
+    val feed = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(900)
+        for (step in 1..12) {
+            feed.animateTo(step / 12f, tween(260, easing = FastOutSlowInEasing))
+            kotlinx.coroutines.delay(90)
+        }
+    }
+    val sway by loop(5000)
+    Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 70.dp, start = 30.dp, end = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(16.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF55555C), Color(0xFF17171A)))))
+        Box(Modifier.padding(horizontal = 14.dp).graphicsLayer { clip = true; shape = androidx.compose.ui.graphics.RectangleShape }) {
+            Column(
+                Modifier.fillMaxWidth().graphicsLayer {
+                    translationY = -(1f - feed.value) * size.height
+                    rotationZ = sin(sway * 2f * PI.toFloat()) * 1.2f * feed.value
+                    rotationX = sin(sway * 2f * PI.toFloat()) * 6f * feed.value
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                }.background(Color(0xFFF4F1EA)).padding(22.dp),
+                Arrangement.spacedBy(9.dp),
+            ) {
+                T("STRUK VANTRA", 24, Color.Black, modifier = Modifier.fillMaxWidth())
+                T(stats.range.label.uppercase(), 12, Color.Black, FontWeight.Medium, Modifier.fillMaxWidth())
+                stats.topSongs.take(5).forEachIndexed { i, song -> Line("${i + 1}. ${song.title}", "${song.plays}x") }
+                T("- - - - - - - - - - - - - - -", 14, Color.Black, modifier = Modifier.fillMaxWidth())
+                Line("Total menit", "${stats.totalMs / 60_000}")
+                Line("Lagu", "${stats.songCount}")
+                Line("Artis", "${stats.artistCount}")
+                Canvas(Modifier.padding(top = 8.dp).fillMaxWidth().height(44.dp)) {
+                    var x = 0f
+                    var i = 0
+                    while (x < size.width) {
+                        val w = intArrayOf(3, 1, 4, 2)[i++ % 4].dp.toPx()
+                        drawRect(Color.Black, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                        x += w + 2.dp.toPx()
+                    }
+                }
+                T("Terima kasih sudah mendengarkan", 12, Color.Black, FontWeight.Medium, Modifier.fillMaxWidth())
+            }
+        }
+    }
 }

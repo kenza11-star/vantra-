@@ -39,7 +39,7 @@ private val Black = Color(0xFF09090A)
 @Composable
 private fun Overlay(onDismiss: () -> Unit, content: @Composable BoxScope.() -> Unit) =
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color(0xE6000000)), content = content)
+        Box(Modifier.fillMaxSize().background(Color.Black), content = content)
     }
 
 @Composable
