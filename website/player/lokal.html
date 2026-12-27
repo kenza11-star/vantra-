@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vantra Web Player</title>
+<style>
+:root{--o:#ff7a1a;--g:#9a9aa0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#08080a;color:#fff;font:15px system-ui,sans-serif;height:100dvh;display:grid;grid-template:1fr auto/230px 1fr}
+nav{padding:22px 14px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #1d1d21}
+h1{margin:0 8px 14px;font-size:26px}
+button,label.b{font:inherit;color:inherit;background:none;border:0;border-radius:99px;padding:11px 16px;cursor:pointer;text-align:left;transition:.2s}
+button:hover,label.b:hover{background:#1b1b1f}button:active{transform:scale(.94)}
+.on{background:linear-gradient(145deg,#f6f6f8,#b9b9bf)!important;color:#09090a}
+main{overflow:auto;padding:22px}
+input[type=search]{width:100%;padding:14px 20px;border-radius:99px;border:1px solid #2a2a2f;background:#141417;color:#fff;font:inherit;margin-bottom:14px}
+li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;cursor:pointer}li:hover{background:#17171a}
+ul{list-style:none;margin:0;padding:0}
+li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}li small{display:block;color:var(--g)}
+li.cur span{color:var(--o)}
+footer{grid-column:1/-1;background:#111113;border-top:1px solid #222226;padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+#now{display:flex;align-items:center;gap:12px;flex:1;min-width:180px}
+#disc{width:46px;height:46px;border-radius:50%;background:conic-gradient(#fff,#444,#eee,#222,#fff);animation:r 5s linear infinite paused}
+.playing #disc{animation-play-state:running}@keyframes r{to{transform:rotate(1turn)}}
+input[type=range]{accent-color:#fff}#seek{order:5;width:100%}
+.act{color:var(--o)}
+@media(max-width:700px){body{grid-template:auto 1fr auto/1fr}nav{flex-direction:row;overflow-x:auto;padding:10px;border:0}h1{display:none}nav>*{white-space:nowrap}#vol{display:none}}
+</style></head><body>
+<nav>
+<h1>Vantra</h1>
+<button data-t="all" class="on">Semua lagu</button><button data-t="liked">Favorit</button><button data-t="recent">Baru diputar</button>
+<label class="b">＋ Tambah lagu<input id="files" type="file" accept="audio/*" multiple hidden></label>
+<label class="b">＋ Folder<input id="dir" type="file" webkitdirectory hidden></label>
+<a href="/player" style="color:var(--g);padding:11px 16px">Kembali</a>
+</nav>
+<main><input id="q" type="search" placeholder="Cari judul atau artis" aria-label="Cari"><p id="empty" style="color:var(--g)">Tambahkan lagu dari perangkatmu. File tetap di browser ini dan tidak diunggah.</p><ul id="list"></ul></main>
+<footer>
+<input id="seek" type="range" value="0" max="1" step="any" aria-label="Posisi">
+<div id="now"><div id="disc"></div><div><b id="title">Belum ada lagu</b><div id="time" style="color:var(--g);font-size:12px">0:00</div></div></div>
+<div><button id="shuf" aria-label="Acak">⇄</button><button id="prev" aria-label="Sebelumnya">⏮</button><button id="play" class="on" aria-label="Putar">▶</button><button id="next" aria-label="Berikutnya">⏭</button><button id="rep" aria-label="Ulangi">↻</button></div>
+<input id="vol" type="range" max="1" step="0.01" value="0.8" aria-label="Volume">
+</footer>
+<audio id="a"></audio>
+<script>
+const $=id=>document.getElementById(id),a=$('a');
+let songs=[],queue=[],cur=null,tab='all',shuffle=false,repeat=false,url,db;
+const load=k=>{try{return JSON.parse(localStorage[k]||'[]')}catch{return[]}},save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+let liked=new Set(load('liked')),recent=load('recent');
+const time=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+function song(file){const n=file.name.replace(/\.[^.]+$/,''),i=n.indexOf(' - ');return{id:file.name+file.size,file,artist:i<0?'Artis tidak dikenal':n.slice(0,i),title:i<0?n:n.slice(i+3)}}
+function shown(){const q=$('q').value.toLowerCase();let l=tab==='liked'?songs.filter(s=>liked.has(s.id)):tab==='recent'?recent.map(id=>songs.find(s=>s.id===id)).filter(Boolean):songs;return l.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q))}
+function draw(){const l=shown();$('empty').hidden=l.length>0;$('list').replaceChildren(...l.map(s=>{
+const li=document.createElement('li'),t=document.createElement('span'),sm=document.createElement('small'),h=document.createElement('button');
+li.tabIndex=0;li.className=s===cur?'cur':'';t.textContent=s.title;sm.textContent=s.artist;t.append(sm);
+h.textContent=liked.has(s.id)?'♥':'♡';h.className=liked.has(s.id)?'act':'';h.setAttribute('aria-label','Favorit');
+h.onclick=e=>{e.stopPropagation();liked.has(s.id)?liked.delete(s.id):liked.add(s.id);save('liked',[...liked]);draw()};
+li.onclick=()=>{queue=l;start(s)};li.onkeydown=e=>{if(e.key==='Enter')li.click()};li.append(t,h);return li}))}
+function start(s){cur=s;URL.revokeObjectURL(url);a.src=url=URL.createObjectURL(s.file);a.play().catch(()=>{$('title').textContent='Format tidak didukung'});
+$('title').textContent=s.title;recent=[s.id,...recent.filter(x=>x!==s.id)].slice(0,50);save('recent',recent);
+if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,album:'Vantra'});draw()}
+function step(d){if(!queue.length)return;let i=queue.indexOf(cur)+d;if(shuffle&&queue.length>1){do i=Math.floor(Math.random()*queue.length);while(queue[i]===cur)}start(queue[(i+queue.length)%queue.length])}
+const toggle=()=>{if(!cur){queue=shown();if(queue[0])start(queue[0]);return}a.paused?a.play():a.pause()};
+$('play').onclick=toggle;$('next').onclick=()=>step(1);$('prev').onclick=()=>a.currentTime>3?a.currentTime=0:step(-1);
+$('shuf').onclick=e=>{shuffle=!shuffle;e.target.className=shuffle?'act':''};$('rep').onclick=e=>{repeat=!repeat;a.loop=repeat;e.target.className=repeat?'act':''};
+$('vol').oninput=e=>a.volume=e.target.value;a.volume=.8;$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value*a.duration};
+a.ontimeupdate=()=>{$('seek').value=a.currentTime/a.duration||0;$('time').textContent=time(a.currentTime)+' / '+time(a.duration)};
+a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'▶':'❚❚';document.body.classList.toggle('playing',!a.paused)};a.onended=()=>step(1);
+if('mediaSession'in navigator){navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('nexttrack',()=>step(1))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('q').oninput=draw;
+onkeydown=e=>{if(e.target.matches('input,button'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.ctrlKey&&e.key==='ArrowRight')step(1);if(e.ctrlKey&&e.key==='ArrowLeft')step(-1)};
+function add(files){const fresh=[...files].filter(f=>/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name)&&!songs.some(s=>s.id===f.name+f.size));
+songs.push(...fresh.map(song));songs.sort((x,y)=>x.title.localeCompare(y.title));
+if(db)try{const st=db.transaction('f','readwrite').objectStore('f');fresh.forEach(f=>st.put(f,f.name+f.size))}catch{}draw()}
+$('files').onchange=$('dir').onchange=e=>add(e.target.files);
+try{const r=indexedDB.open('vantra',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');
+r.onsuccess=()=>{db=r.result;const g=db.transaction('f').objectStore('f').getAll();g.onsuccess=()=>{songs.push(...g.result.map(song).filter(n=>!songs.some(s=>s.id===n.id)));songs.sort((x,y)=>x.title.localeCompare(y.title));draw()}}}catch{}
+</script></body></html>
